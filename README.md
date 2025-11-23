@@ -1,117 +1,310 @@
-# COG Dumper
+# 📊 WebTraffic Monitor
 
-[![Build Status](https://travis-ci.org/mapbox/COGDumper.svg?branch=master)](https://travis-ci.org/mapbox/COGDumper) [![codecov](https://codecov.io/gh/mapbox/COGDumper/branch/master/graph/badge.svg?token=Yd3y5aTvGo)](https://codecov.io/gh/mapbox/COGDumper)
+A privacy-focused, self-hosted website analytics platform built with FastAPI and vanilla JavaScript. Track your website traffic without compromising user privacy.
 
-A python (3.6) utility to extract a tile from a Cloud Optimized GeoTIFF (COG) without decompressing the contained data. Tiff data can be hosted locally, on a web server or S3.
+## ✨ Features
 
-This can be useful for serving compressed tiles from a TIFF without invoking Rasterio and GDAL. This utility has been tested with Tiff that have JPEG compression.
+- 🔒 **Privacy-First**: No cookies, IP hashing, GDPR compliant by default
+- 🚀 **Lightweight**: Tracking script is under 2KB
+- 📊 **Real-time Analytics**: Monitor active visitors and page views in real-time
+- 🎯 **Custom Events**: Track custom user interactions and events
+- 📱 **Device & Browser Analytics**: Understand your audience's technology
+- 🌍 **Geographic Data**: Optional geolocation tracking
+- 🐳 **Docker Ready**: Easy deployment with Docker and Docker Compose
+- 📈 **Beautiful Dashboard**: Clean, responsive analytics dashboard
+- 🔌 **API-First**: RESTful API for integrations and custom dashboards
 
-Tiled Tiff is an extension to TIFF 6.0 and more detail can be found [here](http://www.alternatiff.com/resources/TIFFphotoshop.pdf)
+## 🚀 Quick Start
 
-Note that tiles are padded at the edge of an image. This requires an image [mask](https://trac.osgeo.org/gdal/wiki/rfc15_nodatabitmask) to be defined if tile sizes do not align with the image width / height (as in the test data which demonstrates this effect).
+### Option 1: Docker (Recommended)
 
+```bash
+# Clone the repository
+git clone https://github.com/yourusername/webtraffic-monitor.git
+cd webtraffic-monitor
 
-## Data Preparation
+# Start with Docker Compose
+docker-compose up -d
 
-Read the document on [COG](https://trac.osgeo.org/gdal/wiki/CloudOptimizedGeoTIFF) and create a tiled pyramid GeoTIFF.
-
-For example;
-
-```
-gdal_translate SENTINEL2_L1C:S2A_MSIL1C_20170102T111442_N0204_R137_T30TXT_20170102T111441.SAFE/MTD_MSIL1C.xml:TCI:EPSG_32630 \
-               S2A_MSIL1C_20170102T111442_N0204_R137_T30TXT_20170102T111441_TCI.tif \
-               -co TILED=YES -co COMPRESS=DEFLATE
-gdaladdo -r average  S2A_MSIL1C_20170102T111442_N0204_R137_T30TXT_20170102T111441_TCI.tif 2 4 8 16 32
-gdal_translate S2A_MSIL1C_20170102T111442_N0204_R137_T30TXT_20170102T111441_TCI.tif \
-               S2A_MSIL1C_20170102T111442_N0204_R137_T30TXT_20170102T111441_TCI_cloudoptimized_2.tif \
-               -co TILED=YES -co COMPRESS=JPEG -co PHOTOMETRIC=YCBCR -co COPY_SRC_OVERVIEWS=YES
-```
-
-This library also works with a file hosted in an S3 bucket.
-
-## Installation
-
-Python 3.6 is required.
-
-```
-pip install cogdumper
+# Access the dashboard at http://localhost:8000
 ```
 
-or from source
+### Option 2: Local Development
 
-```
-git clone https://github.com/mapbox/COGDumper
-cd COGDumper
-pip install .
-```
+```bash
+# Clone the repository
+git clone https://github.com/yourusername/webtraffic-monitor.git
+cd webtraffic-monitor
 
-## Command line interface
+# Install dependencies
+pip install -r requirements.txt
 
-```
-$ cogdumper --help
-Usage: cogdumper [OPTIONS] COMMAND [ARGS]...
+# Run the application
+cd backend
+python -m uvicorn app.main:app --reload
 
-  Command line interface for COGDumper.
-
-Options:
-  --version  Show the version and exit.
-  --help     Show this message and exit.
-
-Commands:
-  file  COGDumper cli for local dataset.
-  http  COGDumper cli for web hosted dataset.
-  s3    COGDumper cli for AWS S3 hosted dataset
+# Access the dashboard at http://localhost:8000
 ```
 
-##### local files
-```
-cogdumper file --help
-Usage: cogdumper file [OPTIONS]
+## 📦 Installation on Your Website
 
-  COGDumper cli for local dataset.
+Add this single line to your website's HTML, just before the closing `</body>` tag:
 
-Options:
-  --file PATH       input file  [required]
-  --output PATH     local output directory
-  --xyz INTEGER...  xyz tile coordinate where z is the overview level
-  --version         Show the version and exit.
-  --help            Show this message and exit.
-```
-e.g. `cogdumper file --file data/cog.tif --xyz 0 0 0`
-
-##### web files
-
-```
-cogdumper http --help
-Usage: cogdumper http [OPTIONS]
-
-  COGDumper cli for web hosted dataset.
-
-Options:
-  --server TEXT       server e.g. http://localhost:8080  [required]
-  --path TEXT         server path
-  --resource TEXT     server resource
-  --output DIRECTORY  local output directory
-  --xyz INTEGER...    xyz tile coordinates where z is the overview level
-  --version           Show the version and exit.
-  --help              Show this message and exit.
+```html
+<script
+    src="https://your-analytics-domain.com/static/js/tracker.js"
+    data-site-id="your-unique-site-id"
+    defer
+></script>
 ```
 
-e.g. `cogdumper http --server http://localhost:8080 --path data --resource cog.tif`
+### Configuration Options
 
-##### S3 files
-```
-cogdumper s3 --help
-Usage: cogdumper s3 [OPTIONS]
-
-  COGDumper cli for AWS S3 hosted dataset
-
-Options:
-  --bucket TEXT       AWS S3 bucket  [required]
-  --key TEXT          AWS S3 key  [required]
-  --output DIRECTORY  local output directory
-  --xyz INTEGER...    xyz tile coordinates where z is the overview level
-  --help              Show this message and exit.
+```html
+<script
+    src="https://your-analytics-domain.com/static/js/tracker.js"
+    data-site-id="my-website"
+    data-track-outbound
+    data-track-404
+    defer
+></script>
 ```
 
-e.g. `cogdumper s3 --bucket bucket_name --key key_name/image.tif --xyz 0 0 0`
+- `data-site-id`: Your unique site identifier (required)
+- `data-track-outbound`: Track clicks on external links
+- `data-track-404`: Track 404 error pages
+
+## 📊 Using the Dashboard
+
+1. Navigate to `http://your-domain.com/dashboard`
+2. Enter your site ID
+3. Select the time period you want to analyze
+4. View your analytics!
+
+### Dashboard Features
+
+- **Overview Stats**: Total views, unique visitors, sessions, average duration
+- **Time Series Chart**: Page views over time
+- **Top Pages**: Most visited pages on your site
+- **Referrers**: Where your traffic is coming from
+- **Device & Browser Analytics**: Technology breakdown
+- **Real-time Monitoring**: See active visitors and recent page views
+
+## 🔌 API Endpoints
+
+### Track Page View
+
+```bash
+POST /api/v1/track/pageview
+Content-Type: application/json
+
+{
+  "site_id": "your-site-id",
+  "page_url": "https://example.com/page",
+  "page_title": "Page Title",
+  "referrer": "https://google.com",
+  "screen_width": 1920,
+  "screen_height": 1080,
+  "session_id": "abc123"
+}
+```
+
+### Track Custom Event
+
+```bash
+POST /api/v1/track/event
+Content-Type: application/json
+
+{
+  "site_id": "your-site-id",
+  "event_name": "button_click",
+  "event_data": "{\"button\":\"signup\"}",
+  "page_url": "https://example.com/page",
+  "session_id": "abc123"
+}
+```
+
+### Get Analytics Stats
+
+```bash
+GET /api/v1/stats/{site_id}?days=7
+```
+
+### Get Real-time Stats
+
+```bash
+GET /api/v1/realtime/{site_id}
+```
+
+## 📝 Custom Event Tracking
+
+Track custom events in your JavaScript:
+
+```javascript
+// Track a button click
+document.getElementById('signup-btn').addEventListener('click', function() {
+    wtm.trackEvent('signup_click', {
+        plan: 'premium',
+        source: 'homepage'
+    });
+});
+
+// Track form submission
+wtm.trackEvent('form_submit', {
+    form_name: 'contact_form'
+});
+
+// Track video play
+wtm.trackEvent('video_play', {
+    video_id: 'intro',
+    duration: 120
+});
+```
+
+## 🏗️ Project Structure
+
+```
+webtraffic-monitor/
+├── backend/
+│   └── app/
+│       ├── main.py              # FastAPI application
+│       ├── models/
+│       │   ├── database.py      # Database setup
+│       │   └── schemas.py       # Pydantic models
+│       ├── routes/
+│       │   ├── analytics.py     # Analytics endpoints
+│       │   └── dashboard.py     # Dashboard routes
+│       └── utils/
+│           └── geo.py           # Geolocation utilities
+├── frontend/
+│   ├── dashboard/
+│   │   └── index.html           # Analytics dashboard
+│   └── tracker/
+│       └── README.md            # Tracker documentation
+├── static/
+│   └── js/
+│       └── tracker.js           # Tracking script
+├── data/                        # SQLite database (auto-created)
+├── docker-compose.yml
+├── Dockerfile
+├── requirements.txt
+└── README.md
+```
+
+## 🔧 Configuration
+
+Copy `.env.example` to `.env` and configure:
+
+```env
+HOST=0.0.0.0
+PORT=8000
+ALLOWED_ORIGINS=*
+DATABASE_URL=sqlite:///./data/analytics.db
+```
+
+## 🛡️ Privacy & Security
+
+### Privacy Features
+
+- ✅ **No Cookies**: Uses sessionStorage for session tracking
+- ✅ **IP Hashing**: IP addresses are hashed, never stored in plain text
+- ✅ **No Personal Data**: No tracking of personal information
+- ✅ **Query Parameter Stripping**: URLs are cleaned before storage
+- ✅ **Anonymous by Default**: No user identification
+- ✅ **GDPR Compliant**: Built with privacy regulations in mind
+
+### Security Best Practices
+
+1. **Use HTTPS**: Always deploy with SSL/TLS certificates
+2. **Configure CORS**: Set specific allowed origins in production
+3. **Rate Limiting**: Implement rate limiting for production (recommended)
+4. **Database Backups**: Regularly backup your analytics database
+5. **Update Dependencies**: Keep all dependencies up to date
+
+## 📈 Upgrading to Production
+
+### Use PostgreSQL Instead of SQLite
+
+```python
+# In backend/app/models/database.py
+DATABASE_URL = "postgresql://user:password@localhost/dbname"
+```
+
+### Add GeoIP Support
+
+```bash
+# Install GeoIP library
+pip install geoip2
+
+# Configure in .env
+GEOIP_PROVIDER=maxmind
+GEOIP_API_KEY=your_api_key
+```
+
+### Deploy with Nginx
+
+```nginx
+server {
+    listen 80;
+    server_name analytics.yourdomain.com;
+
+    location / {
+        proxy_pass http://localhost:8000;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    }
+}
+```
+
+## 🧪 Testing
+
+```bash
+# Install test dependencies
+pip install pytest pytest-asyncio httpx
+
+# Run tests
+pytest tests/
+```
+
+## 🤝 Contributing
+
+Contributions are welcome! Please feel free to submit a Pull Request.
+
+1. Fork the repository
+2. Create your feature branch (`git checkout -b feature/AmazingFeature`)
+3. Commit your changes (`git commit -m 'Add some AmazingFeature'`)
+4. Push to the branch (`git push origin feature/AmazingFeature`)
+5. Open a Pull Request
+
+## 📄 License
+
+This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+
+## 🙏 Acknowledgments
+
+- Built with [FastAPI](https://fastapi.tiangolo.com/)
+- Inspired by privacy-focused analytics tools like Plausible and Simple Analytics
+
+## 📞 Support
+
+- 📧 Email: support@yourproject.com
+- 🐛 Issues: [GitHub Issues](https://github.com/yourusername/webtraffic-monitor/issues)
+- 📖 Documentation: [Full Documentation](https://github.com/yourusername/webtraffic-monitor/wiki)
+
+## 🗺️ Roadmap
+
+- [ ] Export analytics data (CSV, JSON)
+- [ ] Email reports
+- [ ] Custom goals and conversions
+- [ ] A/B testing support
+- [ ] Advanced filtering and segmentation
+- [ ] Mobile app for monitoring
+- [ ] Multi-user support with authentication
+- [ ] Custom dashboards
+- [ ] Funnel analysis
+- [ ] Heatmap integration
+
+---
+
+Made with ❤️ for privacy-conscious website owners

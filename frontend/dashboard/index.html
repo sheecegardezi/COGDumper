@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analytics Dashboard - WebTraffic Monitor</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: #f5f7fa;
+            color: #2c3e50;
+            line-height: 1.6;
+        }
+
+        .header {
+            background: white;
+            border-bottom: 1px solid #e1e8ed;
+            padding: 1rem 2rem;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.04);
+        }
+
+        .header h1 {
+            font-size: 1.5rem;
+            color: #2c3e50;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .controls {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 8px;
+            margin-bottom: 2rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        .controls label {
+            margin-right: 1rem;
+            font-weight: 500;
+        }
+
+        .controls input, .controls select, .controls button {
+            padding: 0.5rem 1rem;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            margin-right: 1rem;
+            font-size: 0.9rem;
+        }
+
+        .controls button {
+            background: #3498db;
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-weight: 500;
+        }
+
+        .controls button:hover {
+            background: #2980b9;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        .stat-card h3 {
+            font-size: 0.875rem;
+            color: #7f8c8d;
+            font-weight: 500;
+            text-transform: uppercase;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-card .value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #2c3e50;
+        }
+
+        .stat-card .change {
+            font-size: 0.875rem;
+            margin-top: 0.5rem;
+        }
+
+        .stat-card .change.positive {
+            color: #27ae60;
+        }
+
+        .stat-card .change.negative {
+            color: #e74c3c;
+        }
+
+        .chart-container {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 8px;
+            margin-bottom: 2rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        .chart-container h2 {
+            font-size: 1.25rem;
+            margin-bottom: 1rem;
+            color: #2c3e50;
+        }
+
+        .table-container {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 8px;
+            margin-bottom: 2rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        table th {
+            text-align: left;
+            padding: 0.75rem;
+            background: #f8f9fa;
+            font-weight: 600;
+            font-size: 0.875rem;
+            color: #7f8c8d;
+            border-bottom: 2px solid #e1e8ed;
+        }
+
+        table td {
+            padding: 0.75rem;
+            border-bottom: 1px solid #f1f3f5;
+        }
+
+        table tr:hover {
+            background: #f8f9fa;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 3rem;
+            color: #7f8c8d;
+        }
+
+        .realtime-indicator {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            background: #27ae60;
+            border-radius: 50%;
+            margin-right: 0.5rem;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .progress-bar {
+            height: 8px;
+            background: #ecf0f1;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-top: 0.5rem;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: #3498db;
+            transition: width 0.3s ease;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>📊 WebTraffic Monitor Dashboard</h1>
+    </div>
+
+    <div class="container">
+        <div class="controls">
+            <label for="site-id">Site ID:</label>
+            <input type="text" id="site-id" placeholder="Enter your site ID" value="demo-site">
+
+            <label for="days">Period:</label>
+            <select id="days">
+                <option value="1">Last 24 hours</option>
+                <option value="7" selected>Last 7 days</option>
+                <option value="30">Last 30 days</option>
+                <option value="90">Last 90 days</option>
+            </select>
+
+            <button onclick="loadDashboard()">Load Data</button>
+            <button onclick="loadRealtime()">
+                <span class="realtime-indicator"></span>Real-time
+            </button>
+        </div>
+
+        <div id="dashboard-content">
+            <div class="loading">Enter your site ID and click "Load Data" to view analytics</div>
+        </div>
+    </div>
+
+    <script>
+        let refreshInterval;
+
+        async function loadDashboard() {
+            const siteId = document.getElementById('site-id').value;
+            const days = document.getElementById('days').value;
+
+            if (!siteId) {
+                alert('Please enter a site ID');
+                return;
+            }
+
+            try {
+                const response = await fetch(`/api/v1/stats/${siteId}?days=${days}`);
+                const data = await response.json();
+
+                renderDashboard(data);
+            } catch (error) {
+                document.getElementById('dashboard-content').innerHTML =
+                    `<div class="loading">Error loading data: ${error.message}</div>`;
+            }
+        }
+
+        function renderDashboard(data) {
+            const content = document.getElementById('dashboard-content');
+
+            content.innerHTML = `
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <h3>Total Page Views</h3>
+                        <div class="value">${data.total_views.toLocaleString()}</div>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Unique Visitors</h3>
+                        <div class="value">${data.unique_visitors.toLocaleString()}</div>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Total Sessions</h3>
+                        <div class="value">${data.total_sessions.toLocaleString()}</div>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Avg Session Duration</h3>
+                        <div class="value">${Math.round(data.avg_session_duration)}s</div>
+                    </div>
+                </div>
+
+                <div class="chart-container">
+                    <h2>Page Views Over Time</h2>
+                    <div id="views-chart"></div>
+                </div>
+
+                <div class="grid-2">
+                    <div class="table-container">
+                        <h2>Top Pages</h2>
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Page</th>
+                                    <th>Views</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${data.top_pages.map(page => `
+                                    <tr>
+                                        <td>${page.page_title || page.page_url}</td>
+                                        <td>${page.views}</td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="table-container">
+                        <h2>Top Referrers</h2>
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Source</th>
+                                    <th>Visits</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${data.top_referrers.length > 0 ? data.top_referrers.map(ref => `
+                                    <tr>
+                                        <td>${ref.referrer}</td>
+                                        <td>${ref.count}</td>
+                                    </tr>
+                                `).join('') : '<tr><td colspan="2">No referrer data</td></tr>'}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="grid-2">
+                    <div class="chart-container">
+                        <h2>Devices</h2>
+                        ${renderDeviceChart(data.devices)}
+                    </div>
+
+                    <div class="chart-container">
+                        <h2>Browsers</h2>
+                        ${renderBrowserChart(data.browsers)}
+                    </div>
+                </div>
+            `;
+
+            renderViewsChart(data.views_over_time);
+        }
+
+        function renderDeviceChart(devices) {
+            const total = Object.values(devices).reduce((a, b) => a + b, 0);
+            return Object.entries(devices).map(([device, count]) => {
+                const percentage = (count / total * 100).toFixed(1);
+                return `
+                    <div style="margin-bottom: 1rem;">
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 0.25rem;">
+                            <span style="text-transform: capitalize;">${device}</span>
+                            <span>${count} (${percentage}%)</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: ${percentage}%"></div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderBrowserChart(browsers) {
+            const total = Object.values(browsers).reduce((a, b) => a + b, 0);
+            return Object.entries(browsers).map(([browser, count]) => {
+                const percentage = (count / total * 100).toFixed(1);
+                return `
+                    <div style="margin-bottom: 1rem;">
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 0.25rem;">
+                            <span>${browser}</span>
+                            <span>${count} (${percentage}%)</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: ${percentage}%"></div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderViewsChart(viewsData) {
+            // Simple bar chart visualization
+            const maxViews = Math.max(...viewsData.map(d => d.views));
+            const chartHtml = viewsData.map(d => {
+                const height = (d.views / maxViews * 100);
+                const date = new Date(d.date).toLocaleDateString();
+                return `
+                    <div style="display: inline-block; width: ${100/viewsData.length}%; text-align: center; vertical-align: bottom;">
+                        <div style="height: 200px; display: flex; align-items: flex-end; justify-content: center;">
+                            <div style="width: 80%; background: #3498db; height: ${height}%; min-height: 2px; border-radius: 4px 4px 0 0;"></div>
+                        </div>
+                        <div style="font-size: 0.75rem; color: #7f8c8d; margin-top: 0.5rem;">${date}</div>
+                        <div style="font-weight: 600; font-size: 0.875rem;">${d.views}</div>
+                    </div>
+                `;
+            }).join('');
+
+            document.getElementById('views-chart').innerHTML = `
+                <div style="display: flex; margin-top: 1rem;">
+                    ${chartHtml}
+                </div>
+            `;
+        }
+
+        async function loadRealtime() {
+            const siteId = document.getElementById('site-id').value;
+
+            if (!siteId) {
+                alert('Please enter a site ID');
+                return;
+            }
+
+            try {
+                const response = await fetch(`/api/v1/realtime/${siteId}`);
+                const data = await response.json();
+
+                const content = document.getElementById('dashboard-content');
+                content.innerHTML = `
+                    <div class="stat-card" style="margin-bottom: 2rem;">
+                        <h3><span class="realtime-indicator"></span>Active Visitors (Last 5 minutes)</h3>
+                        <div class="value">${data.active_visitors}</div>
+                        <div style="font-size: 0.875rem; color: #7f8c8d; margin-top: 0.5rem;">
+                            Last updated: ${new Date(data.last_updated).toLocaleTimeString()}
+                        </div>
+                    </div>
+
+                    <div class="table-container">
+                        <h2>Recent Page Views (Last 30 minutes)</h2>
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Time</th>
+                                    <th>Page</th>
+                                    <th>Country</th>
+                                    <th>Device</th>
+                                    <th>Browser</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${data.recent_views.map(view => `
+                                    <tr>
+                                        <td>${new Date(view.timestamp).toLocaleTimeString()}</td>
+                                        <td>${view.page_title || view.page_url}</td>
+                                        <td>${view.country || '-'}</td>
+                                        <td style="text-transform: capitalize;">${view.device_type || '-'}</td>
+                                        <td>${view.browser || '-'}</td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                `;
+
+                // Auto-refresh every 10 seconds
+                if (refreshInterval) clearInterval(refreshInterval);
+                refreshInterval = setInterval(loadRealtime, 10000);
+
+            } catch (error) {
+                document.getElementById('dashboard-content').innerHTML =
+                    `<div class="loading">Error loading real-time data: ${error.message}</div>`;
+            }
+        }
+
+        // Stop auto-refresh when user switches views
+        document.getElementById('site-id').addEventListener('input', () => {
+            if (refreshInterval) {
+                clearInterval(refreshInterval);
+                refreshInterval = null;
+            }
+        });
+
+        document.getElementById('days').addEventListener('change', () => {
+            if (refreshInterval) {
+                clearInterval(refreshInterval);
+                refreshInterval = null;
+            }
+        });
+    </script>
+</body>
+</html>
