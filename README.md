@@ -4,7 +4,17 @@
 
 A python (3.6) utility to extract a tile from a Cloud Optimized GeoTIFF (COG) without decompressing the contained data. Tiff data can be hosted locally, on a web server or S3.
 
-This can be useful for serving compressed tiles from a TIFF without invoking Rasterio and GDAL. This utility has been tested with Tiff that have JPEG compression.
+This can be useful for serving compressed tiles from a TIFF without invoking Rasterio and GDAL.
+
+## Supported Compression Formats
+
+COGDumper supports the following TIFF compression formats:
+- **JPEG** (compression codes 6, 7) - Tested and production-ready
+- **DEFLATE** (compression code 8) - For mask tiles
+- **JPEG 2000** (compression code 34712)
+- **AVIF/AV1** (compression code 50003) - Experimental support using self-assigned code
+
+Note: AVIF support is experimental as there is no officially registered TIFF compression code for AVIF yet. The code 50003 is self-assigned following the pattern of WebP (50001) and JPEG XL (50002).
 
 Tiled Tiff is an extension to TIFF 6.0 and more detail can be found [here](http://www.alternatiff.com/resources/TIFFphotoshop.pdf)
 

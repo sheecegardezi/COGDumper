@@ -16,7 +16,8 @@ compression = {
     6: 'image/jpeg',
     7: 'image/jpeg',
     8: 'deflate',
-    34712: 'image/jp2'
+    34712: 'image/jp2',
+    50003: 'image/avif'  # Self-assigned code for AVIF/AV1 (experimental)
 }
 
 sizes = {
